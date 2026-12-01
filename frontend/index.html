@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Práctica API + PHP + SQLite</title>
+    <style>
+        body { font-family: sans-serif; max-width: 500px; margin: 40px auto; background: #f4f4f9; }
+        .card { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        input { width: 70%; padding: 8px; }
+        button { padding: 8px 12px; cursor: pointer; }
+        li { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #eee; }
+        .hecha { text-decoration: line-through; color: gray; cursor: pointer; }
+        span { cursor: pointer; }
+    </style>
+</head>
+<body>
+<div class="card">
+    <h2>Gestor de Tareas (Full Stack)</h2>
+    <input type="text" id="nuevaTarea" placeholder="Escribe una tarea...">
+    <button onclick="crearTarea()">Añadir (POST)</button>
+    <ul id="listaTareas"></ul>
+</div>
+
+<script>
+    // Pega aquí tu URL del puerto 8000 seguida de /api.php
+    const API_URL = "api.php";
+
+
+
+    async function cargarTareas() {
+        const res = await fetch(API_URL);
+        const tareas = await res.json();
+        const lista = document.getElementById('listaTareas');
+        lista.innerHTML = '';
+        tareas.forEach(t => {
+            lista.innerHTML += `
+                <li>
+                    <span class="${t.completada == 1 ? 'hecha' : ''}" onclick="cambiarEstado(${t.id}, ${t.completada})">
+                        ${t.titulo}
+                    </span>
+                    <button onclick="borrarTarea(${t.id})">Eliminar (DELETE)</button>
+                </li>`;
+        });
+    }
+
+    async function crearTarea() {
+        const titulo = document.getElementById('nuevaTarea').value;
+        if (!titulo) return;
+        await fetch(API_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ titulo })
+        });
+        document.getElementById('nuevaTarea').value = '';
+        cargarTareas();
+    }
+
+    async function cambiarEstado(id, estadoActual) {
+        await fetch(API_URL, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id, completada: estadoActual == 1 ? 0 : 1 })
+        });
+        cargarTareas();
+    }
+
+    async function borrarTarea(id) {
+        await fetch(`${API_URL}?id=${id}`, { method: 'DELETE' });
+        cargarTareas();
+    }
+
+    cargarTareas();
+</script>
+</body>
+</html>
