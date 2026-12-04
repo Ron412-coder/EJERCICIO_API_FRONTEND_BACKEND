@@ -6,7 +6,7 @@ if (!empty($_POST['email'] && !empty($_POST['password'])) {
    $smt = $conn->prepare($sql);
    $stmt->bindParam(':email',$_POST['email']);
    $password = password_hash($_POST['password'], PASSWORD_BCRYPT)
-   $stmt->bindParam(':email',$_POST['email']);
+   $stmt->bindParam(':PASSWORD',$_POST['email']);
 }
 ?>
 
